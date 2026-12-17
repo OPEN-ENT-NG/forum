@@ -15,39 +15,34 @@
 Le build tourne dans Docker (front npm + gulp, puis backend Maven). `init` génère le `.env` et le `build.compose.yaml` utilisés par les commandes suivantes.
 
 
-## Configuration du module wiki dans le projet ong
+## Configuration
 
-Dans le fichier 'ent-core.json.template' du projet ong :
+Dans le fichier `deployment/forum/conf.json.template` :
 
-Déclarer l'application forum dans `"external-modules"` :
+Déclarer l'application dans la liste :
 <pre>
     {
-		"name": "net.atos.entng~forum~0.1-SNAPSHOT",
-		"config": {
-		  "main" : "net.atos.entng.forum.Forum",
-		  "port" : 8024,
-		  "app-name" : "Forum",
-		  "app-address" : "/forum",
-		  "app-icon" : "forum-large",
-		  "host": "${host}",
-		  "ssl" : $ssl,
-		  "auto-redeploy": false,
-		  "userbook-host": "${host}",
-		  "integration-mode" : "HTTP",
-		  "app-registry.port" : 8012,
-		  "mode" : "${mode}",
-		  "entcore.port" : 8009
-		}
+  		"name": "net.atos~forum~${forumVersion}",
+  		"config": {
+  		  "main" : "net.atos.entng.forum.Forum",
+  		  "port" : 8024,
+  		  "app-name" : "Forum",
+  		  "app-address" : "/forum",
+  		  "app-icon" : "forum-large",
+          "app-type" : "END_USER",
+  		  "host": "${host}",
+  		  "ssl" : $ssl,
+  		  "auto-redeploy": false,
+  		  "userbook-host": "${host}",
+  		  "integration-mode" : "HTTP",
+  		  "app-registry.port" : 8012,
+  		  "mode" : "${mode}",
+  		  "entcore.port" : 8009
+  		}
 	  }
 </pre>
 
-Associer une route d'entrée à la configuration du module proxy intégré (`"name": "com.wse~http-proxy~1.0.0"`) :
-<pre>
-      {
-        "location": "/forum",
-        "proxy_pass": "http://localhost:8024"
-      }
-</pre>
+Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/forum` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).
 
 
 ## Documentation
@@ -177,7 +172,7 @@ On en distingue 4 :
 	* Lecture (""category.read") : lecture des discussions de la catégorie
 	* Contribution ("category.contrib") : écrire des messages dans une discussion de la catégorie
 	* Modération ("category.publish") : modérer des messages
-	* Gestion ("category.manage") : modifier/supprimer/partager la catégorie
+	* Gestion ("category.manager") : modifier/supprimer/partager la catégorie
 
 Il y a 3 droits de type "workflow", les 2 derniers étant nécessaires pour la consultation : :
 	* "forum.create" : création d'une catégorie
